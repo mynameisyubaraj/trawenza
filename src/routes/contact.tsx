@@ -1,0 +1,9 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {useState} from 'react';
+import {TravelShell,PageIntro} from '@/components/travel-shell';
+import {Button} from '@/components/ui/button';
+import {apiRequest} from '@/lib/api';
+import {pageHead} from '@/lib/metadata';
+import {toast} from 'sonner';
+export const Route=createFileRoute('/contact')({head:()=>pageHead('Contact us','Questions about a trip? Get in touch with TravelEase.'),component:Page});
+function Page(){const [f,setF]=useState({name:'',email:'',subject:'',message:''});const [busy,setBusy]=useState(false);return <TravelShell><PageIntro title="We’d love to hear from you." description="Ask about a tour, a custom trip or an existing booking." kicker="CONTACT"/><section className="section page-width max-w-2xl!"><form onSubmit={async e=>{e.preventDefault();setBusy(true);try{await apiRequest('/contact',{method:'POST',body:JSON.stringify(f)});toast.success('Message sent.');setF({name:'',email:'',subject:'',message:''});}catch(err){toast.error(err instanceof Error?err.message:'Message not sent.');}finally{setBusy(false);}}}><div className="form-grid">{(['name','email'] as const).map(k=><div className="form-field" key={k}><label htmlFor={k}>{k==='name'?'Your name':'Email'}</label><input id={k} required type={k==='email'?'email':'text'} className="field-input" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></div>)}</div><div className="form-field"><label htmlFor="subject">Subject</label><input id="subject" required className="field-input" value={f.subject} onChange={e=>setF({...f,subject:e.target.value})}/></div><div className="form-field"><label htmlFor="message">Message</label><textarea id="message" required className="field-input" value={f.message} onChange={e=>setF({...f,message:e.target.value})}/></div><Button variant="warm" disabled={busy}>{busy?'Sending…':'Send message'}</Button></form></section></TravelShell>;}
