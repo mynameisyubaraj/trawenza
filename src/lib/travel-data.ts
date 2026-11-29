@@ -48,9 +48,9 @@ export const initialTours:Tour[]=rows.map((r,i)=>({id:`tour-${i+1}`,destinationI
 export const currency=(amount:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(amount);
 export const destinationFor=(tour:Tour)=>destinations.find(d=>d.id===tour.destinationId) ?? destinations[0];
 export const displayDate=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-export type SearchFilters={destination:string; budget:number; category:string; duration:number; rating:number; sort:string; departure:string; date:string; query:string};
+export type SearchFilters={destination:string; budget:number; category:string; duration:number; rating:number; sort:string; departure:string; date:string; query:string; travellers?:number};
 export const filterTours=(tours:Tour[],f:SearchFilters)=>{
- const result=tours.filter(t=>(!f.destination||t.destinationId===f.destination)&&t.price<=f.budget&&(!f.category||t.category===f.category)&&(!f.duration||t.days<=f.duration)&&t.rating>=f.rating&&(!f.departure||t.departure===f.departure)&&(!f.date||t.dates.includes(f.date))&&(!f.query||`${t.title} ${destinationFor(t)?.name}`.toLowerCase().includes(f.query.toLowerCase())));
+ const result=tours.filter(t=>(!f.destination||t.destinationId===f.destination)&&t.price<=f.budget&&(!f.category||t.category===f.category)&&(!f.duration||t.days<=f.duration)&&t.rating>=f.rating&&(!f.departure||t.departure===f.departure)&&(!f.date||t.dates.includes(f.date))&&(!f.travellers||t.capacity>=f.travellers)&&(!f.query||`${t.title} ${destinationFor(t)?.name}`.toLowerCase().includes(f.query.trim().toLowerCase())));
  return result.sort((a,b)=>f.sort==='low'?a.price-b.price:f.sort==='high'?b.price-a.price:f.sort==='rating'?b.rating-a.rating:b.reviews-a.reviews);
 };
 export const demoTotals=(price:number,adults:number,children:number)=>{

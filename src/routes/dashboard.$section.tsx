@@ -7,7 +7,7 @@ import {useTravel} from '@/lib/travel-context';
 import {currency,displayDate,initialTours} from '@/lib/travel-data';
 import {pageHead} from '@/lib/metadata';
 import {toast} from 'sonner';
-export const Route=createFileRoute('/dashboard/$section')({head:()=>pageHead('My dashboard','Your TravelEase trips, wishlist and profile.'),component:Page});
+export const Route=createFileRoute('/dashboard/$section')({head:({params})=>pageHead(`My ${params.section==='overview'?'dashboard':params.section}`,'Your TravelEase trips, wishlist and profile.'),component:Page});
 const nav=[['overview','Overview',LayoutDashboard],['bookings','My bookings',Ticket],['wishlist','Wishlist',Heart],['profile','Profile',User]] as const;
 function Page(){const {section}=Route.useParams();const {bookings,wishlist,tours,cancelBooking}=useTravel();const active=bookings.filter(b=>b.status!=='Cancelled');return <TravelShell><div className="page-width workspace"><nav className="workspace-nav">{nav.map(([id,l,I])=><Link key={id} to="/dashboard/$section" params={{section:id}} className={section===id?'active':''}><I/>{l}</Link>)}</nav><div><h1 className="workspace-heading">{nav.find(n=>n[0]===section)?.[1]??'Dashboard'}</h1><p className="workspace-subtitle">Welcome back, traveller.</p><DemoNote/>
 {section==='overview'&&<div className="stat-grid"><div className="stat"><span>Total bookings</span><strong>{bookings.length}</strong></div><div className="stat"><span>Upcoming trips</span><strong>{active.length}</strong></div><div className="stat"><span>Cancelled</span><strong>{bookings.length-active.length}</strong></div><div className="stat"><span>Saved tours</span><strong>{wishlist.length}</strong></div></div>}

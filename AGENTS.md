@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep external API requests in `src/lib/api.ts`; missing configuration must fail before a request rather than target the visitor's localhost.
+- Keep booking validation in `src/lib/booking-rules.ts` and validate all steps before confirmation so navigation cannot bypass eligibility checks.
+- Generate calendar exports in `src/lib/booking-calendar.ts`; preview events stay tentative and explicitly unreserved.
+- Booking screens read current context tours, not seed prices, so administration preview changes remain consistent across the booking flow.

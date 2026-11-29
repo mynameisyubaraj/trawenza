@@ -5,8 +5,9 @@
 - [x] Build administration preview and supporting pages.
 - [ ] Audit catalog filters, booking calculations, navigation, images and mobile layout; fix reproducible failures.
 - [ ] Add regression tests and a calendar download for booking previews.
-- [ ] Configure real payments — blocked on confirmed seller country, provider approval and hosted booking API.
-- [ ] Connect the externally hosted Express/MongoDB API — blocked on user supplying its public HTTPS address.
+- [ ] Configure real Razorpay payments — blocked on a hosted booking API and the user's payment account setup; built-in providers are unavailable for India-based tour sales.
+- [x] Check payment eligibility for an individual in India selling domestic and international tours.
+- [ ] Connect the externally hosted Express/MongoDB API — user confirmed it is not hosted yet.
 - [ ] Support the supplied API port 5000; full public host address is still required.
 - [ ] Preserve the external Express/MongoDB backend choice; do not activate Lovable Cloud.
 - [ ] Verify live authentication, persistence, payments and message delivery — blocked on backend connection.
