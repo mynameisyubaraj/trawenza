@@ -12,3 +12,4 @@
 - [ ] Preserve the external Express/MongoDB backend choice; do not activate Lovable Cloud.
 - [ ] Verify live authentication, persistence, payments and message delivery — blocked on backend connection.
 - [x] Dark professional theme (midnight, teal, brass).
+- [ ] Fix login and registration — screenshot confirms the account service is not connected; retain external Express/MongoDB unless the user approves a replacement.
