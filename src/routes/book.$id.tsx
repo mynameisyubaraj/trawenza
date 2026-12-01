@@ -8,7 +8,7 @@ import {useTravel} from '@/lib/travel-context';
 import {pageHead} from '@/lib/metadata';
 import {toast} from 'sonner';
 import {bookingSteps,upcomingDates,type TravellerDetails} from '@/lib/booking-rules';
-export const Route=createFileRoute('/book/$id')({loader:({params})=>{const t=initialTours.find(x=>x.id===params.id);if(!t)throw notFound();return t;},head:({loaderData})=>pageHead(`Book ${loaderData?.title??'your trip'}`,'Choose dates and travellers for your TravelEase journey.'),component:BookRoute});
+export const Route=createFileRoute('/book/$id')({loader:({params})=>{const t=initialTours.find(x=>x.id===params.id);if(!t)throw notFound();return t;},head:({loaderData})=>pageHead(`Book ${loaderData?.title??'your trip'}`,'Choose dates and travellers for your Trawenza journey.'),component:BookRoute});
 const steps=['Date','Travellers','Details','Summary','Payment'];
 function BookRoute(){const base=Route.useLoaderData();const {tours}=useTravel();const t=tours.find(x=>x.id===base.id);if(!t)return <TravelShell><div className="empty-state"><h2>Tour unavailable</h2><p>This tour has been removed from the session catalog.</p><Button asChild><Link to="/packages">Browse tours</Link></Button></div></TravelShell>;return <Book key={t.id} t={t}/>;}
 function Book({t}:{t:(typeof initialTours)[number]}){const {addBooking}=useTravel();const nav=useNavigate();const [step,setStep]=useState(0);const [date,setDate]=useState('');const [adults,setAdults]=useState(Math.min(2,t.capacity));const [children,setChildren]=useState(0);const [confirmed,setConfirmed]=useState(false);const [info,setInfo]=useState<TravellerDetails>({name:'',email:'',phone:'',age:'',requirements:''});const totals=demoTotals(t.price,adults,children);const dates=upcomingDates(t);

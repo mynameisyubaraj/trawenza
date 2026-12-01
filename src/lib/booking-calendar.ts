@@ -6,7 +6,7 @@ export function bookingCalendar(booking: DemoBooking, tour: Tour) {
   const end = new Date(`${booking.date}T00:00:00Z`);
   end.setUTCDate(end.getUTCDate() + tour.days);
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TravelEase//Booking Preview//EN', 'CALSCALE:GREGORIAN',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Trawenza//Booking Preview//EN', 'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT', `UID:${booking.id}@travelease`,
     `DTSTAMP:${booking.createdAt.replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
     `DTSTART;VALUE=DATE:${booking.date.replace(/-/g, '')}`,

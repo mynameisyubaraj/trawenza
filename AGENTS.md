@@ -33,3 +33,6 @@ use the editor.
 - Keep booking validation in `src/lib/booking-rules.ts` and validate all steps before confirmation so navigation cannot bypass eligibility checks.
 - Generate calendar exports in `src/lib/booking-calendar.ts`; preview events stay tentative and explicitly unreserved.
 - Booking screens read current context tours, not seed prices, so administration preview changes remain consistent across the booking flow.
+
+- Share login and registration UI through `account-form.tsx` with validation and request payloads in `account-validation.ts` to prevent the two forms diverging.
+- Keep the legacy token storage key across brand changes so existing external-API sessions are not discarded.
