@@ -3,18 +3,19 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import { createAuthStore } from "@/lib/auth-store";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
   it.each(['/destinations','/destinations/goa','/packages','/packages/tour-2','/book/tour-2','/confirmation/TE-TEST','/dashboard/bookings','/dashboard/profile','/admin/reports','/login','/register','/about','/contact'])('matches %s to a content route', (path) => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient(), auth: createAuthStore() } });
     const match=router.matchRoutes(path).at(-1);
     expect(match).toBeDefined();
     expect(match?.routeId).not.toBe(rootRouteId);
   });
   it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient(), auth: createAuthStore() } });
 
     const matches = router.matchRoutes("/");
 

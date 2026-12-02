@@ -16,3 +16,9 @@
 
 - [x] Rename the project and website to Trawenza.
 - [x] Improve login and registration validation, password visibility and clear unavailable-account states.
+
+## Authentication request
+- [ ] Implement validated external-API session, logout, refresh verification and protected customer routes.
+- [ ] Add isolated Express/MongoDB authentication backend source with bcrypt, JWT and secure configuration (no backend source exists in checkout).
+- [ ] Test authentication rules and frontend flows.
+- [ ] Verify real deployed registration/login — blocked on hosted API address and MongoDB/server configuration.

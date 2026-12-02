@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LoginRouteImport } from './routes/login'
@@ -17,15 +18,19 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
 import { Route as BookIdRouteImport } from './routes/book.$id'
 import { Route as ConfirmationBookingIdRouteImport } from './routes/confirmation.$bookingId'
-import { Route as DashboardSectionRouteImport } from './routes/dashboard.$section'
 import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
 import { Route as DestinationsIdRouteImport } from './routes/destinations.$id'
 import { Route as PackagesIndexRouteImport } from './routes/packages.index'
 import { Route as PackagesIdRouteImport } from './routes/packages.$id'
+import { Route as AuthenticatedDashboardSectionRouteImport } from './routes/_authenticated.dashboard.$section'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -63,11 +68,6 @@ const ConfirmationBookingIdRoute = ConfirmationBookingIdRouteImport.update({
   path: '/confirmation/$bookingId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardSectionRoute = DashboardSectionRouteImport.update({
-  id: '/dashboard/$section',
-  path: '/dashboard/$section',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DestinationsIndexRoute = DestinationsIndexRouteImport.update({
   id: '/destinations/',
   path: '/destinations/',
@@ -88,6 +88,12 @@ const PackagesIdRoute = PackagesIdRouteImport.update({
   path: '/packages/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardSectionRoute =
+  AuthenticatedDashboardSectionRouteImport.update({
+    id: '/dashboard/$section',
+    path: '/dashboard/$section',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -98,11 +104,11 @@ export interface FileRoutesByFullPath {
   '/admin/$section': typeof AdminSectionRoute
   '/book/$id': typeof BookIdRoute
   '/confirmation/$bookingId': typeof ConfirmationBookingIdRoute
-  '/dashboard/$section': typeof DashboardSectionRoute
   '/destinations/$id': typeof DestinationsIdRoute
   '/packages/$id': typeof PackagesIdRoute
   '/destinations/': typeof DestinationsIndexRoute
   '/packages/': typeof PackagesIndexRoute
+  '/dashboard/$section': typeof AuthenticatedDashboardSectionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -113,15 +119,16 @@ export interface FileRoutesByTo {
   '/admin/$section': typeof AdminSectionRoute
   '/book/$id': typeof BookIdRoute
   '/confirmation/$bookingId': typeof ConfirmationBookingIdRoute
-  '/dashboard/$section': typeof DashboardSectionRoute
   '/destinations/$id': typeof DestinationsIdRoute
   '/packages/$id': typeof PackagesIdRoute
   '/destinations': typeof DestinationsIndexRoute
   '/packages': typeof PackagesIndexRoute
+  '/dashboard/$section': typeof AuthenticatedDashboardSectionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
@@ -129,11 +136,11 @@ export interface FileRoutesById {
   '/admin/$section': typeof AdminSectionRoute
   '/book/$id': typeof BookIdRoute
   '/confirmation/$bookingId': typeof ConfirmationBookingIdRoute
-  '/dashboard/$section': typeof DashboardSectionRoute
   '/destinations/$id': typeof DestinationsIdRoute
   '/packages/$id': typeof PackagesIdRoute
   '/destinations/': typeof DestinationsIndexRoute
   '/packages/': typeof PackagesIndexRoute
+  '/_authenticated/dashboard/$section': typeof AuthenticatedDashboardSectionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,11 +153,11 @@ export interface FileRouteTypes {
     | '/admin/$section'
     | '/book/$id'
     | '/confirmation/$bookingId'
-    | '/dashboard/$section'
     | '/destinations/$id'
     | '/packages/$id'
     | '/destinations/'
     | '/packages/'
+    | '/dashboard/$section'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -161,14 +168,15 @@ export interface FileRouteTypes {
     | '/admin/$section'
     | '/book/$id'
     | '/confirmation/$bookingId'
-    | '/dashboard/$section'
     | '/destinations/$id'
     | '/packages/$id'
     | '/destinations'
     | '/packages'
+    | '/dashboard/$section'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/about'
     | '/contact'
     | '/login'
@@ -176,15 +184,16 @@ export interface FileRouteTypes {
     | '/admin/$section'
     | '/book/$id'
     | '/confirmation/$bookingId'
-    | '/dashboard/$section'
     | '/destinations/$id'
     | '/packages/$id'
     | '/destinations/'
     | '/packages/'
+    | '/_authenticated/dashboard/$section'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
   LoginRoute: typeof LoginRoute
@@ -192,7 +201,6 @@ export interface RootRouteChildren {
   AdminSectionRoute: typeof AdminSectionRoute
   BookIdRoute: typeof BookIdRoute
   ConfirmationBookingIdRoute: typeof ConfirmationBookingIdRoute
-  DashboardSectionRoute: typeof DashboardSectionRoute
   DestinationsIdRoute: typeof DestinationsIdRoute
   PackagesIdRoute: typeof PackagesIdRoute
   DestinationsIndexRoute: typeof DestinationsIndexRoute
@@ -206,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -257,13 +272,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfirmationBookingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard/$section': {
-      id: '/dashboard/$section'
-      path: '/dashboard/$section'
-      fullPath: '/dashboard/$section'
-      preLoaderRoute: typeof DashboardSectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/destinations/': {
       id: '/destinations/'
       path: '/destinations'
@@ -292,11 +300,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PackagesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard/$section': {
+      id: '/_authenticated/dashboard/$section'
+      path: '/dashboard/$section'
+      fullPath: '/dashboard/$section'
+      preLoaderRoute: typeof AuthenticatedDashboardSectionRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedDashboardSectionRoute: typeof AuthenticatedDashboardSectionRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedDashboardSectionRoute: AuthenticatedDashboardSectionRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
   LoginRoute: LoginRoute,
@@ -304,7 +332,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdminSectionRoute: AdminSectionRoute,
   BookIdRoute: BookIdRoute,
   ConfirmationBookingIdRoute: ConfirmationBookingIdRoute,
-  DashboardSectionRoute: DashboardSectionRoute,
   DestinationsIdRoute: DestinationsIdRoute,
   PackagesIdRoute: PackagesIdRoute,
   DestinationsIndexRoute: DestinationsIndexRoute,
