@@ -22,3 +22,5 @@
 - [ ] Add isolated Express/MongoDB authentication backend source with bcrypt, JWT and secure configuration (no backend source exists in checkout).
 - [ ] Test authentication rules and frontend flows.
 - [ ] Verify real deployed registration/login — blocked on hosted API address and MongoDB/server configuration.
+
+- [ ] Connect Lovable Cloud database, profiles and live registration/login — user explicitly approved replacing external authentication.

@@ -1,54 +1,77 @@
-import { z } from 'zod';
-import { apiRequest, accountsConfigured, ApiError, TOKEN_KEY } from './api';
-const userSchema = z.object({ id: z.string().min(1), name: z.string().min(1), email: z.email(), phone: z.string() });
-const sessionSchema = z.object({ token: z.string().min(1), user: userSchema });
-export type AuthUser = z.infer<typeof userSchema>;
-type State = { user: AuthUser | null; ready: boolean; error: string };
+import { supabase } from '@/integrations/supabase/client';
+import { loginSchema, registrationSchema } from './account-validation';
+export type AuthUser = { id: string; name: string; email: string; phone: string };
+type State = { user: AuthUser | null; ready: boolean; error: string; recovery: boolean };
+export function authMessage(error: { code?: string | undefined; message: string }) {
+  if (error.code === 'invalid_credentials') return 'Email or password is incorrect.';
+  if (error.code === 'email_not_confirmed') return 'Please confirm your email before signing in. Check your inbox and spam folder.';
+  if (error.code === 'user_already_exists' || error.code === 'email_exists') return 'An account with this email already exists. Please sign in.';
+  if (error.code?.includes('rate_limit')) return 'Too many attempts. Please wait a few minutes before trying again.';
+  if (error.code === 'weak_password') return 'Choose a stronger password with at least 8 characters.';
+  if (error.message.includes('fetch') || error.message.includes('network')) return 'Cannot reach the account service. Please check your connection and try again.';
+  return error.message;
+}
 export function createAuthStore() {
-  let state: State = { user: null, ready: false, error: '' };
+  const initial: State = { user: null, ready: false, error: '', recovery: false };
+  let state = initial;
   let pending: Promise<void> | undefined;
   let generation = 0;
   const listeners = new Set<() => void>();
   const update = (next: State) => { state = next; listeners.forEach(fn => fn()); };
-  const clear = () => { generation++; localStorage.removeItem(TOKEN_KEY); update({ user: null, ready: true, error: '' }); };
+  const clear = () => { generation++; update({ user: null, ready: true, error: '', recovery: false }); };
   const verify = async () => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token || !accountsConfigured) { update({ user: null, ready: true, error: '' }); return; }
     const current = generation;
     try {
-      const response = await apiRequest<unknown>('/auth/me', {}, token);
-      const parsed = z.object({ user: userSchema }).parse(response);
-      if (current === generation && localStorage.getItem(TOKEN_KEY) === token) update({ user: parsed.user, ready: true, error: '' });
-    } catch (error) {
+      const { data, error } = await supabase.auth.getUser();
       if (current !== generation) return;
-      if (error instanceof ApiError && error.status === 401) { clear(); return; }
-      update({ user: null, ready: true, error: error instanceof Error ? error.message : 'Could not verify your account.' });
+      if (error) {
+        if (error.name === 'AuthSessionMissingError' || error.status === 401 || error.status === 403) { clear(); return; }
+        throw new Error(authMessage(error));
+      }
+      if (!data.user) { clear(); return; }
+      const profile = await supabase.from('profiles').select('full_name,phone').eq('id', data.user.id).maybeSingle();
+      if (current !== generation) return;
+      if (profile.error || !profile.data) throw new Error('Your profile could not be loaded. Please try again.');
+      update({ user: { id: data.user.id, email: data.user.email ?? '', name: profile.data.full_name, phone: profile.data.phone ?? '' }, ready: true, error: '', recovery: state.recovery });
+    } catch (error) {
+      if (current === generation) update({ user: null, ready: true, error: error instanceof Error ? error.message : 'Could not verify your account.', recovery: state.recovery });
     }
   };
   return {
     getSnapshot: () => state,
+    getServerSnapshot: () => initial,
     subscribe: (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; },
     async restore() {
       if (typeof window === 'undefined') return;
       if (!pending) pending = verify().finally(() => { pending = undefined; });
       await pending;
     },
-    async authenticate(path: '/auth/login' | '/auth/register', payload: unknown) {
-      const response = await apiRequest<unknown>(path, { method: 'POST', body: JSON.stringify(payload) }, null);
-      const result = sessionSchema.safeParse(response);
-      if (!result.success) throw new Error('The account server did not return a valid session. Please try again.');
-      const me = z.object({ user: userSchema }).safeParse(await apiRequest<unknown>('/auth/me', {}, result.data.token));
-      if (!me.success || me.data.user.id !== result.data.user.id) throw new Error('The account session could not be verified. Please sign in again.');
-      localStorage.setItem(TOKEN_KEY, result.data.token);
+    async authenticate(register: boolean, payload: unknown): Promise<'signed-in' | 'confirm-email'> {
+      if (register) {
+        const input = registrationSchema.parse(payload);
+        const { data, error } = await supabase.auth.signUp({ email: input.email, password: input.password, options: { emailRedirectTo: window.location.origin, data: { full_name: input.name, phone: input.phone } } });
+        if (error) throw new Error(authMessage(error));
+        if (!data.user || data.user.identities?.length === 0) throw new Error('An account with this email may already exist. Please sign in or reset your password.');
+        if (!data.session) return 'confirm-email';
+      } else {
+        const input = loginSchema.parse(payload);
+        const { data, error } = await supabase.auth.signInWithPassword(input);
+        if (error) throw new Error(authMessage(error));
+        if (!data.session) throw new Error('The account service did not create a session. Please try again.');
+      }
       generation++;
-      update({ user: me.data.user, ready: true, error: '' });
+      await verify();
+      if (!state.user) throw new Error(state.error || 'Your session could not be verified. Please try again.');
+      return 'signed-in';
     },
+    setRecovery() { update({ ...state, recovery: true }); },
     async logout() {
-      const token = localStorage.getItem(TOKEN_KEY);
+      // Cloud owns token persistence and refresh; clear local state even during a network outage.
       clear();
-      if (token && accountsConfigured) {
-        try { await apiRequest('/auth/logout', { method: 'POST' }, token); }
-        catch (error) { if (!(error instanceof ApiError && error.status === 401)) throw error; }
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        await supabase.auth.signOut({ scope: 'local' });
+        throw new Error(authMessage(error));
       }
     },
     clear,

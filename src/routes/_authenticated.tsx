@@ -1,9 +1,0 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
-export const Route = createFileRoute('/_authenticated')({
-  ssr: false,
-  beforeLoad: async ({ context, location }) => {
-    await context.auth.restore();
-    if (!context.auth.getSnapshot().user) throw redirect({ to: '/login', search: { redirect: location.href } });
-  },
-  component: Outlet,
-});

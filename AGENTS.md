@@ -37,6 +37,5 @@ use the editor.
 - Share login and registration UI through `account-form.tsx` with validation and request payloads in `account-validation.ts` to prevent the two forms diverging.
 - Keep the legacy token storage key across brand changes so existing external-API sessions are not discarded.
 
-- Isolate the optional Node/Express API in `backend/`, with its own dependencies; never import it into the frontend or SSR graph because the API needs a separate Node host.
-- Create an external-auth store per router and verify persisted JWTs via `/auth/me`; route guards and the header share that state without leaking SSR sessions.
-- Protect customer dashboards with the pathless `_authenticated` layout; backend endpoints must independently validate JWTs because UI guards are not security boundaries.
+- Create a Cloud-auth store per router with a stable SSR snapshot; verify identity via getUser and read owner-only profiles while Cloud manages token storage and refresh.
+- Protect customer dashboards with the Cloud `_authenticated/route.tsx` gate; owner-only RLS independently protects profile reads. Register one root auth listener and never refetch protected queries on sign-out.
