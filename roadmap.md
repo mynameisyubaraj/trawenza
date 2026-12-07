@@ -24,3 +24,9 @@
 - [ ] Verify real deployed registration/login — blocked on hosted API address and MongoDB/server configuration.
 
 - [ ] Connect Lovable Cloud database, profiles and live registration/login — user explicitly approved replacing external authentication.
+
+## Admin portal request
+- [ ] Secure the existing admin portal with server-verified administrator roles.
+- [ ] Connect requested administration controls to Cloud where possible.
+- [ ] Set up the owner admin account — waiting for the administrator email.
+- [ ] Explain account creation, private password setup, and admin access.
