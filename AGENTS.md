@@ -39,3 +39,6 @@ use the editor.
 
 - Create a Cloud-auth store per router with a stable SSR snapshot; verify identity via getUser and read owner-only profiles while Cloud manages token storage and refresh.
 - Protect customer dashboards with the Cloud `_authenticated/route.tsx` gate; owner-only RLS independently protects profile reads. Register one root auth listener and never refetch protected queries on sign-out.
+
+- Store administrator roles only in `user_roles`; check them inside every admin server function and the `_admin` route gate so client metadata cannot grant access.
+- Persist admin price and visibility changes in `tour_settings`, and project those settings into the shared tour context so catalog and booking prices agree.

@@ -1,0 +1,2 @@
+ALTER FUNCTION public.has_role(uuid, public.app_role) SECURITY INVOKER;
+COMMENT ON FUNCTION public.has_role(uuid, public.app_role) IS 'Role checks run as the caller; owner-only user_roles policies prevent reading another user role. No recursive role policy is used.';

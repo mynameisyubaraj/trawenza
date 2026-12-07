@@ -17,7 +17,8 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as AdminSectionRouteImport } from './routes/admin.$section'
+import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as BookIdRouteImport } from './routes/book.$id'
 import { Route as ConfirmationBookingIdRouteImport } from './routes/confirmation.$bookingId'
 import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
@@ -25,6 +26,7 @@ import { Route as DestinationsIdRouteImport } from './routes/destinations.$id'
 import { Route as PackagesIndexRouteImport } from './routes/packages.index'
 import { Route as PackagesIdRouteImport } from './routes/packages.$id'
 import { Route as AuthenticatedDashboardSectionRouteImport } from './routes/_authenticated.dashboard.$section'
+import { Route as AuthenticatedAdminAdminSectionRouteImport } from './routes/_authenticated/_admin/admin.$section'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -65,10 +67,14 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminSectionRoute = AdminSectionRouteImport.update({
-  id: '/admin/$section',
-  path: '/admin/$section',
+const UnauthorizedRoute = UnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/_admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const BookIdRoute = BookIdRouteImport.update({
   id: '/book/$id',
@@ -106,6 +112,12 @@ const AuthenticatedDashboardSectionRoute =
     path: '/dashboard/$section',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminAdminSectionRoute =
+  AuthenticatedAdminAdminSectionRouteImport.update({
+    id: '/admin/$section',
+    path: '/admin/$section',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -115,7 +127,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/admin/$section': typeof AdminSectionRoute
+  '/unauthorized': typeof UnauthorizedRoute
   '/book/$id': typeof BookIdRoute
   '/confirmation/$bookingId': typeof ConfirmationBookingIdRoute
   '/destinations/$id': typeof DestinationsIdRoute
@@ -123,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/destinations/': typeof DestinationsIndexRoute
   '/packages/': typeof PackagesIndexRoute
   '/dashboard/$section': typeof AuthenticatedDashboardSectionRoute
+  '/admin/$section': typeof AuthenticatedAdminAdminSectionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -132,7 +145,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/admin/$section': typeof AdminSectionRoute
+  '/unauthorized': typeof UnauthorizedRoute
   '/book/$id': typeof BookIdRoute
   '/confirmation/$bookingId': typeof ConfirmationBookingIdRoute
   '/destinations/$id': typeof DestinationsIdRoute
@@ -140,6 +153,7 @@ export interface FileRoutesByTo {
   '/destinations': typeof DestinationsIndexRoute
   '/packages': typeof PackagesIndexRoute
   '/dashboard/$section': typeof AuthenticatedDashboardSectionRoute
+  '/admin/$section': typeof AuthenticatedAdminAdminSectionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -151,7 +165,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/admin/$section': typeof AdminSectionRoute
+  '/unauthorized': typeof UnauthorizedRoute
+  '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/book/$id': typeof BookIdRoute
   '/confirmation/$bookingId': typeof ConfirmationBookingIdRoute
   '/destinations/$id': typeof DestinationsIdRoute
@@ -159,6 +174,7 @@ export interface FileRoutesById {
   '/destinations/': typeof DestinationsIndexRoute
   '/packages/': typeof PackagesIndexRoute
   '/_authenticated/dashboard/$section': typeof AuthenticatedDashboardSectionRoute
+  '/_authenticated/_admin/admin/$section': typeof AuthenticatedAdminAdminSectionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -170,7 +186,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
-    | '/admin/$section'
+    | '/unauthorized'
     | '/book/$id'
     | '/confirmation/$bookingId'
     | '/destinations/$id'
@@ -178,6 +194,7 @@ export interface FileRouteTypes {
     | '/destinations/'
     | '/packages/'
     | '/dashboard/$section'
+    | '/admin/$section'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -187,7 +204,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
-    | '/admin/$section'
+    | '/unauthorized'
     | '/book/$id'
     | '/confirmation/$bookingId'
     | '/destinations/$id'
@@ -195,6 +212,7 @@ export interface FileRouteTypes {
     | '/destinations'
     | '/packages'
     | '/dashboard/$section'
+    | '/admin/$section'
   id:
     | '__root__'
     | '/'
@@ -205,7 +223,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
-    | '/admin/$section'
+    | '/unauthorized'
+    | '/_authenticated/_admin'
     | '/book/$id'
     | '/confirmation/$bookingId'
     | '/destinations/$id'
@@ -213,6 +232,7 @@ export interface FileRouteTypes {
     | '/destinations/'
     | '/packages/'
     | '/_authenticated/dashboard/$section'
+    | '/_authenticated/_admin/admin/$section'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,7 +244,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  AdminSectionRoute: typeof AdminSectionRoute
+  UnauthorizedRoute: typeof UnauthorizedRoute
   BookIdRoute: typeof BookIdRoute
   ConfirmationBookingIdRoute: typeof ConfirmationBookingIdRoute
   DestinationsIdRoute: typeof DestinationsIdRoute
@@ -291,12 +311,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/$section': {
-      id: '/admin/$section'
-      path: '/admin/$section'
-      fullPath: '/admin/$section'
-      preLoaderRoute: typeof AdminSectionRouteImport
+    '/unauthorized': {
+      id: '/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof UnauthorizedRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/_admin': {
+      id: '/_authenticated/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/book/$id': {
       id: '/book/$id'
@@ -347,14 +374,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardSectionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/_admin/admin/$section': {
+      id: '/_authenticated/_admin/admin/$section'
+      path: '/admin/$section'
+      fullPath: '/admin/$section'
+      preLoaderRoute: typeof AuthenticatedAdminAdminSectionRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAdminSectionRoute: typeof AuthenticatedAdminAdminSectionRoute
+}
+
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminAdminSectionRoute: AuthenticatedAdminAdminSectionRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedDashboardSectionRoute: typeof AuthenticatedDashboardSectionRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedDashboardSectionRoute: AuthenticatedDashboardSectionRoute,
 }
 
@@ -370,7 +420,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  AdminSectionRoute: AdminSectionRoute,
+  UnauthorizedRoute: UnauthorizedRoute,
   BookIdRoute: BookIdRoute,
   ConfirmationBookingIdRoute: ConfirmationBookingIdRoute,
   DestinationsIdRoute: DestinationsIdRoute,

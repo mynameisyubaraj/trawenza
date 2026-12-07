@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { loginSchema, registrationSchema } from './account-validation';
-export type AuthUser = { id: string; name: string; email: string; phone: string };
+export type AuthUser = { id: string; name: string; email: string; phone: string; isAdmin: boolean };
 type State = { user: AuthUser | null; ready: boolean; error: string; recovery: boolean };
 export function authMessage(error: { code?: string | undefined; message: string }) {
   if (error.code === 'invalid_credentials') return 'Email or password is incorrect.';
@@ -32,7 +32,10 @@ export function createAuthStore() {
       const profile = await supabase.from('profiles').select('full_name,phone').eq('id', data.user.id).maybeSingle();
       if (current !== generation) return;
       if (profile.error || !profile.data) throw new Error('Your profile could not be loaded. Please try again.');
-      update({ user: { id: data.user.id, email: data.user.email ?? '', name: profile.data.full_name, phone: profile.data.phone ?? '' }, ready: true, error: '', recovery: state.recovery });
+      const role=await supabase.rpc('has_role',{_user_id:data.user.id,_role:'admin'});
+      if(current!==generation)return;
+      if(role.error)throw new Error('Could not verify account permissions.');
+      update({ user: { isAdmin:role.data===true, id: data.user.id, email: data.user.email ?? '', name: profile.data.full_name, phone: profile.data.phone ?? '' }, ready: true, error: '', recovery: state.recovery });
     } catch (error) {
       if (current === generation) update({ user: null, ready: true, error: error instanceof Error ? error.message : 'Could not verify your account.', recovery: state.recovery });
     }
