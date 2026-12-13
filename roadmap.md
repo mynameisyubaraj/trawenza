@@ -22,6 +22,10 @@
 - [x] Explain registration, private password setup and /admin/overview access.
 - [x] Grant owner administrator access to the confirmed yubarajhahra@gmail.com account and verify the saved admin role.
 
+## Tour creation
+- [ ] Add secure persistent tour creation and the administrator form.
+- [ ] Verify create, refresh, catalog, details, booking and price/visibility controls.
+
 ## Other live services
 - [ ] Enable real payments and reservations — requires payment-provider account setup; current bookings remain previews.
 - [ ] Connect external contact-message delivery — requires a hosted contact API address or a separately approved Cloud delivery implementation.

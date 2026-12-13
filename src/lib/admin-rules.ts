@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { initialTours, type Tour } from './travel-data';
+import { initialTours,type Tour } from './travel-data';
 export const tourSettingSchema = z.object({
- tourId: z.string().refine(id=>initialTours.some(t=>t.id===id),'Tour package not found.'),
+ tourId: z.string().refine(id=>initialTours.some(t=>t.id===id)||z.uuid().safeParse(id).success,'Tour package not found.'),
  price: z.number().int().min(1000,'Price must be at least ₹1,000.').max(10000000),
  hidden: z.boolean(),
 });

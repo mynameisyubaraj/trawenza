@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { TravelProvider } from "../lib/travel-context";
 import { Toaster } from "sonner";
+import { tourPackagesQuery } from "@/lib/tour-packages-query";
 import { tourSettingsQuery } from "@/lib/tour-settings-query";
 import { AuthProvider } from "@/lib/auth-context";
 import type { AuthStore } from "@/lib/auth-store";
@@ -79,7 +80,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient; auth: AuthStore }>()({
-  loader: ({context}) => context.queryClient.ensureQueryData(tourSettingsQuery()),
+  loader: async ({context}) => {const [settings,packages]=await Promise.all([context.queryClient.ensureQueryData(tourSettingsQuery()),context.queryClient.ensureQueryData(tourPackagesQuery())]);return {settings,packages};},
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -130,7 +131,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AuthProvider store={auth}><TravelProvider initialSettings={initialSettings}><Outlet /><Toaster position="bottom-left" /></TravelProvider></AuthProvider>
+      <AuthProvider store={auth}><TravelProvider initialSettings={initialSettings.settings} initialPackages={initialSettings.packages}><Outlet /><Toaster position="bottom-left" /></TravelProvider></AuthProvider>
     </QueryClientProvider>
   );
 }

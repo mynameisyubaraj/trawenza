@@ -1,0 +1,26 @@
+import {useState} from 'react';
+import {useMutation,useQueryClient} from '@tanstack/react-query';
+import {useServerFn} from '@tanstack/react-start';
+import {LoaderCircle} from 'lucide-react';
+import {toast} from 'sonner';
+import {Button} from './ui/button';
+import {categories,destinations} from '@/lib/travel-data';
+import {tourPackageSchema,type TourPackageInput} from '@/lib/tour-package-rules';
+import {createTourPackage} from '@/lib/admin.functions';
+export function TourPackageForm({onClose}:{onClose:()=>void}){
+ const [values,setValues]=useState({title:'',destinationId:'',category:'',days:'',nights:'',price:'',description:'',departure:'',capacity:'',dates:''});
+ const [errors,setErrors]=useState<Record<string,string>>({});
+ const queryClient=useQueryClient();const create=useServerFn(createTourPackage);
+ const mutation=useMutation({mutationFn:(data:TourPackageInput)=>create({data}),onSuccess:async(tour)=>{queryClient.setQueryData<import('@/lib/travel-data').Tour[]>(['tour-packages'],old=>[tour,...(old??[])]);toast.success('Tour package created and published.');onClose();await queryClient.invalidateQueries({queryKey:['tour-packages']});}});
+ const change=(key:keyof typeof values,value:string)=>setValues(v=>({...v,[key]:value}));
+ const field=(key:keyof typeof values,label:string,type='text')=><div className="form-field"><label htmlFor={`new-${key}`}>{label}</label><input id={`new-${key}`} className="field-input" type={type} value={values[key]} onChange={e=>change(key,e.target.value)} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key]?`error-${key}`:undefined}/>{errors[key]&&<p id={`error-${key}`} className="text-sm text-destructive">{errors[key]}</p>}</div>;
+ async function submit(e:React.FormEvent){e.preventDefault();if(mutation.isPending)return;const parsed=tourPackageSchema.safeParse({...values,days:Number(values.days),nights:values.nights.trim()?Number(values.nights):NaN,price:Number(values.price),capacity:Number(values.capacity),dates:values.dates.split(/[\s,]+/).filter(Boolean)});if(!parsed.success){const next:Record<string,string>={};for(const issue of parsed.error.issues){const key=String(issue.path[0]);next[key]??=issue.message;}setErrors(next);return;}setErrors({});mutation.mutate(parsed.data);}
+ return <form className="booking-aside mb-8" onSubmit={submit} noValidate aria-label="Add tour package"><h2 className="form-title">Add tour package</h2><p className="text-sm text-muted-foreground mb-6">Choose an existing destination; its photo is used automatically. Saving publishes this package to your catalog.</p><fieldset disabled={mutation.isPending}><div className="form-grid">
+ {field('title','Tour title')}
+ <div className="form-field"><label htmlFor="new-destinationId">Destination</label><select id="new-destinationId" className="field-input" value={values.destinationId} onChange={e=>change('destinationId',e.target.value)} aria-invalid={Boolean(errors['destinationId'])}><option value="">Choose destination</option>{destinations.map(d=><option key={d.id} value={d.id}>{d.name} · {d.country}</option>)}</select>{errors['destinationId']&&<p className="text-sm text-destructive">{errors['destinationId']}</p>}</div>
+ <div className="form-field"><label htmlFor="new-category">Travel style</label><select id="new-category" className="field-input" value={values.category} onChange={e=>change('category',e.target.value)} aria-invalid={Boolean(errors['category'])}><option value="">Choose travel style</option>{categories.map(c=><option key={c}>{c}</option>)}</select>{errors['category']&&<p className="text-sm text-destructive">{errors['category']}</p>}</div>
+ {field('price','Price per person (INR)','number')}{field('days','Days','number')}{field('nights','Nights','number')}{field('departure','Departure city')}{field('capacity','Maximum travellers','number')}
+ </div><div className="form-field"><label htmlFor="new-description">Tour description and itinerary</label><textarea id="new-description" rows={5} className="field-input" value={values.description} onChange={e=>change('description',e.target.value)} aria-invalid={Boolean(errors['description'])}/>{errors['description']&&<p className="text-sm text-destructive">{errors['description']}</p>}</div>
+ <div className="form-field"><label htmlFor="new-dates">Travel dates</label><textarea id="new-dates" rows={3} className="field-input" value={values.dates} onChange={e=>change('dates',e.target.value)} aria-invalid={Boolean(errors['dates'])} aria-describedby="new-dates-help"/><p id="new-dates-help" className="text-xs text-muted-foreground">Enter future dates as YYYY-MM-DD, separated by commas or new lines.</p>{errors['dates']&&<p className="text-sm text-destructive">{errors['dates']}</p>}</div>
+ </fieldset>{mutation.isError&&<p role="alert" className="text-sm text-destructive my-4">{mutation.error instanceof Error?mutation.error.message:'Could not create the package. Please try again.'}</p>}<div className="form-actions"><Button type="button" variant="outline" disabled={mutation.isPending} onClick={onClose}>Cancel</Button><Button type="submit" variant="warm" disabled={mutation.isPending}>{mutation.isPending?<><LoaderCircle className="animate-spin motion-reduce:animate-none"/>Saving tour…</>:'Create and publish tour'}</Button></div></form>;
+}

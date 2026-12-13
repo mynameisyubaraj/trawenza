@@ -36,6 +36,52 @@ export type Database = {
         }
         Relationships: []
       }
+      tour_packages: {
+        Row: {
+          capacity: number
+          category: string
+          created_at: string
+          dates: string[]
+          days: number
+          departure: string
+          description: string
+          destination_id: string
+          id: string
+          nights: number
+          price: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          capacity: number
+          category: string
+          created_at?: string
+          dates: string[]
+          days: number
+          departure: string
+          description: string
+          destination_id: string
+          id?: string
+          nights: number
+          price: number
+          title: string
+        }
+        Update: {
+          capacity?: number
+          category?: string
+          created_at?: string
+          dates?: string[]
+          days?: number
+          departure?: string
+          description?: string
+          destination_id?: string
+          id?: string
+          nights?: number
+          price?: number
+          title?: string
+        }
+        Relationships: []
+      }
       tour_settings: {
         Row: {
           hidden: boolean

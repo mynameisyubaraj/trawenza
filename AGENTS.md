@@ -42,3 +42,7 @@ use the editor.
 
 - Store administrator roles only in `user_roles`; check them inside every admin server function and the `_admin` route gate so client metadata cannot grant access.
 - Persist admin price and visibility changes in `tour_settings`, and project those settings into the shared tour context so catalog and booking prices agree.
+
+- Persist administrator-created tours in `tour_packages`; validate creation in `tour-package-rules.ts` and verify admin roles before inserts, because client checks alone cannot authorize writes.
+- Merge saved tours with the fixed sample catalog in the shared travel context and load detail/booking IDs with `getTourPackage`, so new packages survive refresh and deep links.
+- New packages use destination photos and zero reviews; display owner-written descriptions rather than fabricated itinerary or inclusion claims.
