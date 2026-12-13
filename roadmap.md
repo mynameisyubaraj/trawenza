@@ -1,32 +1,28 @@
 # Trawenza
 
-- [x] Build consistent travel home, destinations, packages and package details.
-- [x] Build explicitly labelled session-only booking preview, confirmation and customer views.
-- [x] Build administration preview and supporting pages.
-- [x] Audit catalog filters, booking calculations, navigation, images and mobile layout; fix reproducible failures.
-- [x] Add regression tests and a calendar download for booking previews.
-- [ ] Configure real Razorpay payments — blocked on a hosted booking API and the user's payment account setup; built-in providers are unavailable for India-based tour sales.
-- [x] Check payment eligibility for an individual in India selling domestic and international tours.
-- [ ] Connect the externally hosted Express/MongoDB API — user confirmed it is not hosted yet.
-- [ ] Support the supplied API port 5000; full public host address is still required.
-- [x] Preserve the external Express/MongoDB backend choice; do not activate Lovable Cloud.
-- [ ] Verify live authentication, persistence, payments and message delivery — blocked on backend connection.
-- [x] Dark professional theme (midnight, teal, brass).
-- [ ] Fix login and registration — screenshot confirms the account service is not connected; retain external Express/MongoDB unless the user approves a replacement.
+- [x] Build travel home, destinations, tour catalog and details.
+- [x] Build clearly labelled session-only booking previews and calendar exports.
+- [x] Apply dark professional theme and Trawenza branding.
+- [x] Add contact phone and email.
+- [x] Audit catalog, booking calculations and navigation with regression tests.
 
-- [x] Rename the project and website to Trawenza.
-- [x] Improve login and registration validation, password visibility and clear unavailable-account states.
+## Accounts
+- [x] Replace external authentication with Lovable Cloud after explicit owner approval.
+- [x] Enable email/password accounts and private traveller profiles.
+- [x] Add confirmation-aware registration, verified login, persistent sessions, logout and protected customer pages.
+- [x] Add password-reset request and recovery page.
+- [x] Verify real Cloud password login, saved profile, refresh and logout with a disposable account.
+- [x] Test confirmation-required registration and duplicate-account responses; reserved test email delivery was rejected by the email service, not shown as success.
 
-## Authentication request
-- [ ] Implement validated external-API session, logout, refresh verification and protected customer routes.
-- [ ] Add isolated Express/MongoDB authentication backend source with bcrypt, JWT and secure configuration (no backend source exists in checkout).
-- [ ] Test authentication rules and frontend flows.
-- [ ] Verify real deployed registration/login — blocked on hosted API address and MongoDB/server configuration.
+## Admin portal
+- [x] Protect admin pages with server-verified roles and independent database access rules.
+- [x] Save package prices and visibility in Cloud and use them throughout the public catalog and booking context.
+- [x] Verify admin login, save, refresh, public price readback and hide/publish actions; restore all test changes.
+- [x] Verify ordinary customers cannot access the admin portal.
+- [x] Explain registration, private password setup and /admin/overview access.
+- [x] Grant owner administrator access to the confirmed yubarajhahra@gmail.com account and verify the saved admin role.
 
-- [ ] Connect Lovable Cloud database, profiles and live registration/login — user explicitly approved replacing external authentication.
-
-## Admin portal request
-- [ ] Secure the existing admin portal with server-verified administrator roles.
-- [ ] Connect requested administration controls to Cloud where possible.
-- [ ] Set up the owner admin account — waiting for the administrator email.
-- [ ] Explain account creation, private password setup, and admin access.
+## Other live services
+- [ ] Enable real payments and reservations — requires payment-provider account setup; current bookings remain previews.
+- [ ] Connect external contact-message delivery — requires a hosted contact API address or a separately approved Cloud delivery implementation.
+- [ ] Verify email-confirmation and password-reset link delivery end to end — requires a real receiving inbox; no fake success is shown.
